@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GeoRakshak AI | AI-Based Early Warning & Landslide Risk Monitoring System</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Leaflet GIS Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- =====================================================
+     LOGIN SCREEN (CONTROL CENTER ACCESS)
+===================================================== -->
+<div id="loginScreen" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999; display: flex; align-items: center; justify-content: center; background: #02070b; overflow-y: auto;">
+    <div class="login-glow"></div>
+
+    <div class="login-card" style="background: #07131c;">
+        <div class="login-badge">
+            <span class="pulse-dot"></span> SMART INDIA HACKATHON 2026
+        </div>
+
+        <div class="login-logo">◈</div>
+
+        <h1>GEO<span>RAKSHAK</span> AI</h1>
+
+        <p class="login-subtitle">
+            AI-Based Early Warning & Landslide Risk Monitoring System<br>
+            <em>Predict. Localize. Warn. Protect.</em>
+        </p>
+
+        <form id="loginForm" onsubmit="event.preventDefault(); enterApp(); return false;">
+            <div class="input-box">
+                <span class="icon">👤</span>
+                <input type="text" id="username" placeholder="Officer / Analyst Username" value="Officer_Command" required autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();enterApp();}">
+            </div>
+
+            <div class="input-box">
+                <span class="icon">🔒</span>
+                <input type="password" id="password" placeholder="Passcode" value="••••••••" required autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();enterApp();}">
+            </div>
+
+            <button type="button" class="login-btn" id="loginSubmitBtn" onclick="enterApp()">
+                ENTER CONTROL CENTER →
+            </button>
+        </form>
+
+        <div class="demo-login-box">
+            <p class="demo-login">Demo Mode active: enter any username/password or click button to log in.</p>
+            <div class="login-quick-roles">
+                <button type="button" onclick="quickLogin('Disaster Commander')">NDRF Commander</button>
+                <button type="button" onclick="quickLogin('District Collector')">District Admin</button>
+                <button type="button" onclick="quickLogin('GIS Analyst')">GIS Analyst</button>
+            </div>
+            <div>
+                <button type="button" onclick="enterApp()" class="direct-bypass-btn" style="margin-top: 14px; background: rgba(0, 234, 255, 0.08); border: 1px dashed rgba(0, 234, 255, 0.4); color: #00eaff; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 11px; font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px;">
+                    ⚡ Direct Demo Access →
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function enterApp() {
+        var ls = document.getElementById("loginScreen");
+        var ap = document.getElementById("app");
+        if (ls) ls.style.display = "none";
+        if (ap) ap.style.display = "block";
+        if (window.initAppEngine) {
+            window.initAppEngine();
+        }
+    }
+    function quickLogin(role) {
+        var u = document.getElementById("username");
+        if (u) u.value = role;
+        enterApp();
+    }
+    function logout() {
+        var ls = document.getElementById("loginScreen");
+        var ap = document.getElementById("app");
+        if (ap) ap.style.display = "none";
+        if (ls) ls.style.display = "flex";
+    }
+</script>
+
+
+<!-- =====================================================
+     MAIN APPLICATION (CONTROL CENTER)
+===================================================== -->
+<div id="app">
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-gem">◈</span> Geo<span>Rakshak</span> <small>AI</small>
+        </div>
+
+        <nav>
+            <a href="#overview">Overview</a>
+            <a href="#sensors">Sensors</a>
+            <a href="#ai-prediction">AI Prediction</a>
+            <a href="#mapSection">Risk Map</a>
+            <a href="#earlyWarning">Early Warning</a>
+            <a href="#mvpPipeline">MVP Pipeline</a>
+            <a href="#team">Team</a>
+        </nav>
+
+        <div class="nav-right">
+            <div class="live-indicator" title="Connected to multi-satellite & IoT telemetry stream">
+                <i></i> <span id="telemetryStatus">LIVE TELEMETRY</span>
+            </div>
+
+            <button class="nav-alert-btn" onclick="openAlertModal()" title="Simulate multi-channel emergency alert dispatch">
+                🚨 SEND ALERT
+            </button>
+
+            <button onclick="logout()" class="logout-btn" title="Exit Control Center">
+                Logout
+            </button>
+        </div>
+    </header>
+
+
+    <!-- =====================================================
+         HERO SECTION (SLIDE 1)
+    ===================================================== -->
+    <section class="hero" id="overview">
+        <div class="hero-grid"></div>
+
+        <div class="hero-text">
+            <div class="sih-tag">
+                <span class="flag-icon">🇮🇳</span> SMART INDIA HACKATHON 2026
+            </div>
+
+            <div class="status-label">
+                ● AI-BASED EARLY WARNING & LANDSLIDE RISK MONITORING SYSTEM
+            </div>
+
+            <h1>
+                PREDICT.<br>
+                <span>LOCALIZE.</span><br>
+                WARN. PROTECT.
+            </h1>
+
+            <p class="hero-desc">
+                From satellite data to ground action — we identify where landslides are likely to happen,
+                show the exact area, calculate the risk, and send timely alerts to people and authorities.
+            </p>
+
+            <!-- Pillar Badges from Slide 1 -->
+            <div class="pillar-badges">
+                <div class="pillar-badge">
+                    <span class="pillar-icon">🛡️</span>
+                    <div>
+                        <strong>Safer Communities</strong>
+                        <small>Hyperlocal early alerts</small>
+                    </div>
+                </div>
+                <div class="pillar-badge">
+                    <span class="pillar-icon">🏢</span>
+                    <div>
+                        <strong>Protected Infrastructure</strong>
+                        <small>Road & asset risk analysis</small>
+                    </div>
+                </div>
+                <div class="pillar-badge">
+                    <span class="pillar-icon">⚡</span>
+                    <div>
+                        <strong>Disaster Preparedness</strong>
+                        <small>Automated NDRF/SDRF routing</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-buttons">
+                <button onclick="goToMap()" class="primary-btn">
+                    🗺️ OPEN LIVE RISK MAP
+                </button>
+                <button onclick="runAI()" class="outline-btn" id="heroAiBtn">
+                    ⚡ RUN AI ANALYSIS
+                </button>
+                <button onclick="goToPipeline()" class="ghost-btn">
+                    🔄 5-STEP MVP PIPELINE
+                </button>
+            </div>
+        </div>
+
+        <!-- 3D Earth Globe Visualizer -->
+        <div class="earth-wrapper">
+            <div id="globeViz"></div>
+            <div class="earth-ring ring1"></div>
+            <div class="earth-ring ring2"></div>
+            <div class="earth-card-floating">
+                <span class="sat-badge">🛰️ SENTINEL-1/2 IN-ORBIT</span>
+                <p>Surface deformation SAR monitoring active over Western Ghats & Himalayas.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         CRITICAL ALERT BANNER (SLIDE 5 DYNAMIC LEVEL)
+    ===================================================== -->
+    <div class="alert-bar" id="alertBar">
+        <div class="alert-left">
+            <div class="alert-icon" id="alertIcon">⚠</div>
+            <div>
+                <small id="alertLevelTag">EARLY WARNING PROTOCOL • LEVEL 3 / 4</small>
+                <strong id="globalAlert">
+                    MONITORING ALERT — HIGH RISK DETECTED IN WESTERN GHATS SECTOR
+                </strong>
+            </div>
+        </div>
+
+        <div class="alert-actions-group">
+            <button class="alert-quick-btn" onclick="openAlertModal()">
+                📢 DISPATCH EMERGENCY ALERT
+            </button>
+            <div class="alert-time" id="clock">--:--:--</div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================
+         LIVE SENSOR NETWORK & WEATHER TELEMETRY
+    ===================================================== -->
+    <section class="section sensor-section" id="sensors">
+        <div class="section-title">
+            <small>REAL-TIME GROUND TELEMETRY & MULTI-SENSOR FUSION</small>
+            <h2>Environmental <span>Intelligence</span></h2>
+            <p class="section-subtext">Live readings from deployed ground IoT nodes and satellite precipitation radar.</p>
+        </div>
+
+        <div class="sensor-control-bar">
+            <span>Simulate Climate & Seismic Scenarios:</span>
+            <button class="sim-btn" onclick="simulateScenario('monsoon')">🌧️ Simulate Heavy Monsoon Downpour</button>
+            <button class="sim-btn" onclick="simulateScenario('tremor')">📡 Simulate Ground Tremor</button>
+            <button class="sim-btn" onclick="simulateScenario('normal')">☀️ Reset to Normal Stable State</button>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- RAINFALL -->
+            <div class="data-card" id="cardRainfall">
+                <div class="data-head">
+                    <span class="sensor-icon">🌧️</span>
+                    <small>RAINFALL INTENSITY</small>
+                </div>
+                <div class="data-value">
+                    <strong id="rainfall">82</strong>
+                    <small>mm/h</small>
+                </div>
+                <div class="rain-bars">
+                    <i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <p>
+                    <span class="positive" id="rainTrend">↑ 18%</span> compared to previous hour
+                </p>
+                <div class="sensor-status-tag">IMD Doppler + Rain Gauge</div>
+            </div>
+
+            <!-- SOIL MOISTURE -->
+            <div class="data-card" id="cardSoil">
+                <div class="data-head">
+                    <span class="sensor-icon">💧</span>
+                    <small>SOIL MOISTURE SATURATION</small>
+                </div>
+                <div class="data-value">
+                    <strong id="soil">71</strong>
+                    <small>%</small>
+                </div>
+                <div class="line-progress">
+                    <span id="soilProgress" style="width: 71%"></span>
+                </div>
+                <p id="soilStatusText">High saturation — shear strength reduced</p>
+                <div class="sensor-status-tag">TDR Soil Probe Depth: 1.5m</div>
+            </div>
+
+            <!-- SLOPE STABILITY -->
+            <div class="data-card" id="cardSlope">
+                <div class="data-head">
+                    <span class="sensor-icon">⛰️</span>
+                    <small>SLOPE STABILITY INDEX</small>
+                </div>
+                <div class="data-value">
+                    <strong id="slope">64</strong>
+                    <small>/ 100</small>
+                </div>
+                <div class="line-progress">
+                    <span id="slopeProgress" style="width: 64%"></span>
+                </div>
+                <p id="slopeStatusText">Slope Angle: 38.5° (Critical threshold >35°)</p>
+                <div class="sensor-status-tag">Biaxial Inclinometer Node #4</div>
+            </div>
+
+            <!-- GROUND VIBRATION -->
+            <div class="data-card" id="cardVibration">
+                <div class="data-head">
+                    <span class="sensor-icon">📡</span>
+                    <small>GROUND VIBRATION (PPV)</small>
+                </div>
+                <div class="data-value">
+                    <strong id="vibration">2.8</strong>
+                    <small>mm/s</small>
+                </div>
+                <div class="waveform">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span>
+                </div>
+                <p id="vibrationStatusText">Micro-seismic activity within warning limits</p>
+                <div class="sensor-status-tag">Triaxial Geophone Array</div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         HYPERLOCAL PREDICTION & IMPACT ANALYSIS (SLIDE 4)
+    ===================================================== -->
+    <section class="section ai-section" id="ai-prediction">
+        <div class="section-title">
+            <small>SLIDE 4 • HYPERLOCAL PREDICTION & IMPACT ANALYSIS</small>
+            <h2>AI Prediction & <span>Explainable AI (XAI)</span></h2>
+            <p class="section-subtext">Quantifying failure probability, impacted infrastructure, and feature attribution.</p>
+        </div>
+
+        <div class="hyperlocal-grid">
+            <!-- Left: Risk Probability Circle & Status -->
+            <div class="risk-dashboard">
+                <div class="risk-circle-wrapper">
+                    <div class="risk-circle" id="riskCircle">
+                        <div>
+                            <strong id="riskProbability">87</strong>
+                            <span>%</span>
+                            <small>RISK PROBABILITY</small>
+                        </div>
+                    </div>
+                    <div class="confidence-tag">
+                        <span>Confidence:</span> <strong id="aiConfidence">91.4%</strong>
+                    </div>
+                </div>
+
+                <div class="risk-info">
+                    <div class="risk-status">
+                        <span id="statusLed"></span>
+                        <div>
+                            <small>CURRENT THREAT LEVEL</small>
+                            <h3 id="riskText">CRITICAL RISK</h3>
+                        </div>
+                    </div>
+
+                    <p id="riskMessage">
+                        Multi-sensor triggers detected: Severe precipitation combined with steep topography and critical soil saturation indicate high probability of slope failure.
+                    </p>
+
+                    <!-- Telemetry Details from Slide 4 -->
+                    <div class="telemetry-specs">
+                        <div class="spec-item">
+                            <small>📍 LOCATION COORD</small>
+                            <strong id="coordDisplay">18.5462° N, 73.8231° E</strong>
+                        </div>
+                        <div class="spec-item">
+                            <small>📐 PREDICTED AREA</small>
+                            <strong id="predictedArea">2.8 hectares</strong>
+                        </div>
+                        <div class="spec-item">
+                            <small>🛣️ NEARBY ROAD</small>
+                            <strong id="nearbyRoad">320 m (NH-66)</strong>
+                        </div>
+                        <div class="spec-item">
+                            <small>⚡ ACTIVE TRIGGER</small>
+                            <strong id="triggerSummary">Rainfall + Soil Saturation + Slope</strong>
+                        </div>
+                    </div>
+
+                    <div class="ai-button-row">
+                        <button onclick="runAI()" class="primary-btn" id="runAiBtn">
+                            ⚡ RUN AI PREDICTION NOW
+                        </button>
+                        <button onclick="openAlertModal()" class="emergency-action-btn">
+                            🚨 TRIGGER CITIZEN & NDRF ALERT
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Impact on Surroundings & Explainable AI (Slide 4) -->
+            <div class="impact-and-xai-card">
+                <!-- Impact on Surroundings (Slide 4) -->
+                <div class="impact-section-header">
+                    <h4>💥 Impact on Surroundings</h4>
+                    <span class="impact-badge">Within 500m Hazard Buffer</span>
+                </div>
+
+                <div class="impact-stats-grid">
+                    <div class="impact-stat-item">
+                        <div class="impact-icon">🏘️</div>
+                        <strong id="impactHouseholds">47</strong>
+                        <small>Households at risk</small>
+                    </div>
+
+                    <div class="impact-stat-item">
+                        <div class="impact-icon">🏫</div>
+                        <strong id="impactSchools">1</strong>
+                        <small>School in sector</small>
+                    </div>
+
+                    <div class="impact-stat-item">
+                        <div class="impact-icon">🛣️</div>
+                        <strong id="impactRoad">2 km</strong>
+                        <small>Highway segment</small>
+                    </div>
+
+                    <div class="impact-stat-item">
+                        <div class="impact-icon">🏥</div>
+                        <strong id="impactHospitals">1</strong>
+                        <small>Rural Clinic/Hospital</small>
+                    </div>
+
+                    <div class="impact-stat-item full-width">
+                        <div class="impact-icon">⚡</div>
+                        <div>
+                            <strong>Critical Infrastructure</strong>
+                            <small id="impactInfra">High-tension power line pylon #14 & fresh water culvert</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explainable AI (XAI) - Why the Risk? (Slide 4) -->
+                <div class="xai-header">
+                    <h4>🧠 Explainable AI — Why the Risk?</h4>
+                    <small>SHAP Feature Contribution Breakdown</small>
+                </div>
+
+                <div class="xai-bars-container">
+                    <div class="xai-row">
+                        <div class="xai-label">
+                            <span>🌧️ Rainfall Intensity</span>
+                            <b id="xaiRainVal">+32%</b>
+                        </div>
+                        <div class="xai-bar"><span id="xaiRainBar" style="width: 32%"></span></div>
+                    </div>
+
+                    <div class="xai-row">
+                        <div class="xai-label">
+                            <span>💧 Soil Moisture Saturation</span>
+                            <b id="xaiSoilVal">+24%</b>
+                        </div>
+                        <div class="xai-bar"><span id="xaiSoilBar" style="width: 24%"></span></div>
+                    </div>
+
+                    <div class="xai-row">
+                        <div class="xai-label">
+                            <span>⛰️ Slope Gradient Angle</span>
+                            <b id="xaiSlopeVal">+21%</b>
+                        </div>
+                        <div class="xai-bar"><span id="xaiSlopeBar" style="width: 21%"></span></div>
+                    </div>
+
+                    <div class="xai-row">
+                        <div class="xai-label">
+                            <span>📡 Ground Movement / Vibration</span>
+                            <b id="xaiVibVal">+16%</b>
+                        </div>
+                        <div class="xai-bar"><span id="xaiVibBar" style="width: 16%"></span></div>
+                    </div>
+
+                    <div class="xai-row">
+                        <div class="xai-label">
+                            <span>📚 Historical Landslide Inventory</span>
+                            <b id="xaiHistVal">+9%</b>
+                        </div>
+                        <div class="xai-bar"><span id="xaiHistBar" style="width: 9%"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         INTERACTIVE GIS RISK MAP (LEAFLET.JS)
+    ===================================================== -->
+    <section class="section map-section" id="mapSection">
+        <div class="section-title">
+            <small>GEOSPATIAL INTELLIGENCE & ASSET MAPPING</small>
+            <h2>Hyperlocal <span>GIS Risk Map</span></h2>
+            <p class="section-subtext">Click any hotspot to focus telemetry, display the $2.8\text{ ha}$ danger zone, and view surrounding infrastructure.</p>
+        </div>
+
+        <div class="map-controls-row">
+            <div class="map-filters">
+                <button class="map-btn active" id="btnHazardZone" onclick="toggleMapLayer('hazardZone', this)">🔴 Predicted Hazard Zone (2.8 ha)</button>
+                <button class="map-btn active" id="btnAssets" onclick="toggleMapLayer('assets', this)">🏘️ Vulnerable Assets</button>
+                <button class="map-btn active" id="btnEvacRoute" onclick="toggleMapLayer('evacRoute', this)">🟢 Evacuation Corridors</button>
+            </div>
+
+            <div class="map-view-shortcuts">
+                <button class="map-btn" onclick="viewAllIndia()" title="Fit Indian Subcontinent Map">🇮🇳 All India</button>
+                <button class="map-btn" onclick="viewWesternGhats()" title="Focus Western Ghats & Karnataka Highlands">⛰️ Western Ghats</button>
+                <button class="map-btn" onclick="focusActiveLocation()" title="Focus Current Landslide Hotspot">🎯 Active Hotspot</button>
+            </div>
+
+            <div class="map-basemap-toggle">
+                <span>Base Map:</span>
+                <button class="map-btn active" id="btnMapDark" onclick="setBaseMap('dark')">Dark GIS</button>
+                <button class="map-btn" id="btnMapSatellite" onclick="setBaseMap('satellite')">🛰️ India Satellite</button>
+                <button class="map-btn" id="btnMapStreets" onclick="setBaseMap('streets')">Streets</button>
+                <button class="map-btn" id="btnMapMapbox" onclick="setBaseMap('mapbox')">Mapbox</button>
+                <button class="map-btn map-api-btn" onclick="openApiKeyModal()">🔑 API Key</button>
+            </div>
+        </div>
+
+        <div class="map-layout">
+            <!-- Leaflet Container -->
+            <div id="karnatakaMap"></div>
+
+            <!-- Monitored Hotspots Panel -->
+            <div class="map-panel">
+                <div class="panel-header">
+                    <h3>MONITORED HOTSPOTS</h3>
+                    <small>Click location to inspect</small>
+                </div>
+
+                <div class="location-list" id="locationList">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Map Legend -->
+                <div class="map-legend-box">
+                    <small>MAP SYMBOLOGY</small>
+                    <div class="legend-row"><span class="legend-dot critical"></span> Critical Risk Zone (Evacuation Alert)</div>
+                    <div class="legend-row"><span class="legend-dot warning"></span> Warning Zone (Pre-landslide movement)</div>
+                    <div class="legend-row"><span class="legend-dot watch"></span> Watch / Normal Zone</div>
+                    <div class="legend-row"><span class="legend-marker school"></span> School / Hospital / Assets</div>
+                    <div class="legend-row"><span class="legend-line route"></span> Designated Evacuation Route</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         EARLY WARNING & ALERT SYSTEM (SLIDE 5)
+    ===================================================== -->
+    <section class="section early-warning-section" id="earlyWarning">
+        <div class="section-title">
+            <small>SLIDE 5 • EARLY WARNING & MULTI-AGENCY ALERT PROTOCOL</small>
+            <h2>Early Warning & <span>Alert System</span></h2>
+            <p class="section-subtext">Four-tier risk escalation matrix with automated broadcast to citizens and first responders.</p>
+        </div>
+
+        <!-- 4 Risk Levels & Actions Matrix (Slide 5) -->
+        <div class="risk-levels-grid">
+            <div class="level-card level-1" onclick="previewLevel(1)">
+                <div class="level-badge">Level 1</div>
+                <h3>NORMAL</h3>
+                <p>Stable terrain & normal rainfall baseline.</p>
+                <div class="level-action">
+                    <strong>Action:</strong> No immediate action. Routine satellite/sensor scan.
+                </div>
+            </div>
+
+            <div class="level-card level-2" onclick="previewLevel(2)">
+                <div class="level-badge">Level 2</div>
+                <h3>WATCH</h3>
+                <p>Moderate rainfall & rising soil moisture.</p>
+                <div class="level-action">
+                    <strong>Action:</strong> Monitor conditions and 12h forecast closely.
+                </div>
+            </div>
+
+            <div class="level-card level-3" onclick="previewLevel(3)">
+                <div class="level-badge">Level 3</div>
+                <h3>WARNING</h3>
+                <p>High moisture saturation & slope creep.</p>
+                <div class="level-action">
+                    <strong>Action:</strong> Notify district authorities & vulnerable communities.
+                </div>
+            </div>
+
+            <div class="level-card level-4 active-level" onclick="previewLevel(4)">
+                <div class="level-badge">Level 4</div>
+                <h3>CRITICAL</h3>
+                <p>Imminent shear failure & severe downpour.</p>
+                <div class="level-action">
+                    <strong>Action:</strong> Immediate emergency evacuation & road closure.
+                </div>
+            </div>
+        </div>
+
+        <!-- Stakeholders "Who Gets the Alert?" Grid (Slide 5) -->
+        <div class="recipients-container">
+            <div class="recipients-header">
+                <h3>👥 Who Gets the Alert? (Automated Multi-Agency Dispatch)</h3>
+                <button class="dispatch-trigger-btn" onclick="openAlertModal()">
+                    🚨 SIMULATE & BROADCAST EMERGENCY ALERT
+                </button>
+            </div>
+
+            <div class="recipients-grid">
+                <div class="recipient-card">
+                    <div class="rec-icon">👨‍👩‍👧‍👦</div>
+                    <div class="rec-body">
+                        <strong>Citizens & Residents</strong>
+                        <small>Nearby residents within $500\text{ m} - 2\text{ km}$ buffer</small>
+                        <span class="delivery-type">📲 Geofenced SMS + Mobile App</span>
+                    </div>
+                    <span class="status-pill delivered">Ready</span>
+                </div>
+
+                <div class="recipient-card">
+                    <div class="rec-icon">🏛️</div>
+                    <div class="rec-body">
+                        <strong>District Administration</strong>
+                        <small>District Collector, Revenue & Disaster Officers</small>
+                        <span class="delivery-type">💻 Priority Portal + Instant WhatsApp</span>
+                    </div>
+                    <span class="status-pill delivered">Ready</span>
+                </div>
+
+                <div class="recipient-card">
+                    <div class="rec-icon">🚒</div>
+                    <div class="rec-body">
+                        <strong>SDRF / NDRF Battalions</strong>
+                        <small>State & National Disaster Response Force (Battalion 10)</small>
+                        <span class="delivery-type">🚨 High-Priority Tactical Dispatch</span>
+                    </div>
+                    <span class="status-pill delivered">Ready</span>
+                </div>
+
+                <div class="recipient-card">
+                    <div class="rec-icon">🛣️</div>
+                    <div class="rec-body">
+                        <strong>Highway Department (NHAI / PWD)</strong>
+                        <small>Road maintenance & traffic diversion units</small>
+                        <span class="delivery-type">🚧 Traffic Advisory & Barricade Alert</span>
+                    </div>
+                    <span class="status-pill delivered">Ready</span>
+                </div>
+
+                <div class="recipient-card">
+                    <div class="rec-icon">🚑</div>
+                    <div class="rec-body">
+                        <strong>Emergency Services</strong>
+                        <small>Local hospitals, 108 Ambulance & Fire Brigade</small>
+                        <span class="delivery-type">🏥 Bed Readiness & Triage Standby</span>
+                    </div>
+                    <span class="status-pill delivered">Ready</span>
+                </div>
+
+                <div class="recipient-card">
+                    <div class="rec-icon">📡</div>
+                    <div class="rec-body">
+                        <strong>Integrated Command Centre</strong>
+                        <small>Live GIS operations wall, sensor telemetry & logs</small>
+                        <span class="delivery-type">🖥️ Command Control Room Wall</span>
+                    </div>
+                    <span class="status-pill delivered">Ready</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         HACKATHON MVP 5-STEP PIPELINE & TECH STACK (SLIDE 6)
+    ===================================================== -->
+    <section class="section mvp-section" id="mvpPipeline">
+        <div class="section-title">
+            <small>SLIDE 6 • SMART INDIA HACKATHON 2026 MVP PIPELINE</small>
+            <h2>Technology Stack & <span>MVP Pipeline</span></h2>
+            <p class="section-subtext">Walk through the 5-step operational workflow from data ingestion to automated warning dispatch.</p>
+        </div>
+
+        <!-- 5-Step Interactive Pipeline Stepper -->
+        <div class="pipeline-stepper">
+            <div class="stepper-header">
+                <div class="step-indicator" id="stepIndicator1" onclick="jumpToMvpStep(1)">
+                    <div class="step-num">1</div>
+                    <div class="step-name">Select Location</div>
+                </div>
+                <div class="step-line" id="stepLine1"></div>
+
+                <div class="step-indicator" id="stepIndicator2" onclick="jumpToMvpStep(2)">
+                    <div class="step-num">2</div>
+                    <div class="step-name">Get Data</div>
+                </div>
+                <div class="step-line" id="stepLine2"></div>
+
+                <div class="step-indicator" id="stepIndicator3" onclick="jumpToMvpStep(3)">
+                    <div class="step-num">3</div>
+                    <div class="step-name">AI Risk Prediction</div>
+                </div>
+                <div class="step-line" id="stepLine3"></div>
+
+                <div class="step-indicator" id="stepIndicator4" onclick="jumpToMvpStep(4)">
+                    <div class="step-num">4</div>
+                    <div class="step-name">Map Risk Zone</div>
+                </div>
+                <div class="step-line" id="stepLine4"></div>
+
+                <div class="step-indicator" id="stepIndicator5" onclick="jumpToMvpStep(5)">
+                    <div class="step-num">5</div>
+                    <div class="step-name">Send Alert</div>
+                </div>
+            </div>
+
+            <!-- Stepper Display Card -->
+            <div class="step-content-card" id="stepContentCard">
+                <div class="step-content-left">
+                    <span class="step-badge" id="stepBadgeText">STEP 1 OF 5</span>
+                    <h3 id="stepTitle">Select Vulnerable Location Hotspot</h3>
+                    <p id="stepDescription">
+                        Choose a monitored high-risk mountainous sector across the Western Ghats or Himalayas. GeoRakshak AI queries coordinates and baseline geological vulnerability.
+                    </p>
+
+                    <div class="step-actions" id="stepActionArea">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <div class="step-content-right" id="stepVisualBox">
+                    <!-- Dynamic visual/terminal output for the step -->
+                    <div class="terminal-window">
+                        <div class="term-bar">
+                            <span class="term-dot red"></span>
+                            <span class="term-dot yellow"></span>
+                            <span class="term-dot green"></span>
+                            <span class="term-title">georakshak-pipeline --stream</span>
+                        </div>
+                        <div class="term-body" id="pipelineLog">
+                            > Ingesting geodetic survey grid...<br>
+                            > Ready for pipeline trigger. Click "Next Step" to proceed.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stepper-nav-buttons">
+                <button class="outline-btn" id="prevStepBtn" onclick="navigateStep(-1)" disabled>← Previous Step</button>
+                <button class="primary-btn" id="nextStepBtn" onclick="navigateStep(1)">Advance to Step 2 →</button>
+            </div>
+        </div>
+
+        <!-- Tech Stack Cards (Slide 6) -->
+        <div class="tech-stack-container">
+            <h3 class="tech-stack-title">🛠️ Core Technology Stack</h3>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="tech-label">HTML5</div>
+                    <p>Semantic page structure & accessible UI components</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">CSS3</div>
+                    <p>Cyber-GIS responsive styling, glassmorphism & HUD theme</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">JavaScript (ES6+)</div>
+                    <p>Reactive telemetry engine, math models & async pipelines</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">Leaflet.js</div>
+                    <p>Interactive geospatial mapping, hazard layers & markers</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">Python (AI / ML)</div>
+                    <p>Data cleaning, feature engineering & raster processing</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">Flask / FastAPI</div>
+                    <p>Asynchronous RESTful microservice backend</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">ML (XGBoost + RF)</div>
+                    <p>Ensemble risk prediction models with SHAP explainability</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-label">APIs + GeoData</div>
+                    <p>Sentinel-1/2, Cartosat DEM, IMD Doppler precipitation</p>
+                </div>
+            </div>
+
+            <!-- Future Scope (Slide 6) -->
+            <div class="future-scope-banner">
+                <strong>🔭 Future Scope & Road Ahead:</strong>
+                <ul>
+                    <li>🛰️ InSAR Satellite Differential Interferometry for millimeter-level slope creep detection.</li>
+                    <li>📡 Dense LoRaWAN IoT mesh sensor deployments in remote tribal belts.</li>
+                    <li>🚗 Real-time traffic rerouting integration with Google Maps & Apple Maps navigation.</li>
+                    <li>📢 Autonomous solar-powered hill sirens with satellite radio triggers.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         PRECIPITATION RADAR SIMULATOR
+    ===================================================== -->
+    <section class="section radar-section">
+        <div class="section-title">
+            <small>DOPPLER WEATHER SIMULATOR</small>
+            <h2>Precipitation <span>Radar Simulation</span></h2>
+            <p class="section-subtext">Simulating real-time radar sweep and high-intensity convective cloud formations.</p>
+        </div>
+
+        <div class="radar-container">
+            <div class="radar-circle">
+                <div class="radar-sweep"></div>
+                <div class="radar-ring r1"></div>
+                <div class="radar-ring r2"></div>
+                <div class="radar-ring r3"></div>
+
+                <div class="rain-point p1" title="High reflection point"></div>
+                <div class="rain-point p2" title="Convective rain band"></div>
+                <div class="rain-point p3" title="Active precipitation cell"></div>
+                <div class="rain-point p4" title="Slope water accumulation"></div>
+            </div>
+
+            <div class="radar-info">
+                <small>REAL-TIME INTENSITY</small>
+                <h2><span id="radarValue">82</span> <span class="unit">mm/h</span></h2>
+                <p>
+                    Radar simulation correlates IMD Doppler reflectivity data with local topography to model extreme localized downpours that trigger shallow slips.
+                </p>
+
+                <div class="radar-action-btns">
+                    <button class="map-btn" onclick="adjustRainfall(-15)">- 15 mm/h</button>
+                    <button class="map-btn" onclick="adjustRainfall(+20)">+ 20 mm/h</button>
+                    <button class="map-btn" onclick="adjustRainfall(+50)">⚡ Cloudburst (+50 mm/h)</button>
+                </div>
+
+                <div class="legend">
+                    <span><i></i> Normal (&lt;30 mm)</span>
+                    <span><i style="background:#ffaa00"></i> Heavy (30-70 mm)</span>
+                    <span><i style="background:#ff4258"></i> Cloudburst (&gt;70 mm)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         GLOBAL 3D TERRAIN INTELLIGENCE
+    ===================================================== -->
+    <section class="section earth-section" id="earthSection">
+        <div class="section-title">
+            <small>SATELLITE REMOTE SENSING CONSTELLATION</small>
+            <h2>3D Earth <span>Global Terrain View</span></h2>
+            <p class="section-subtext">Planetary perspective tracking mountain belts, monsoon troughs, and high-vulnerability coordinates.</p>
+        </div>
+
+        <div class="earth-large">
+            <div id="globeLarge"></div>
+            <div class="earth-overlay">
+                <span>● LIVE SATELLITE VIEW</span>
+                <h3>TERRAIN INTELLIGENCE</h3>
+                <p>Tracking Sentinel constellation passes and spatial deformation across India's Western Ghats and Himalayan belts.</p>
+                <div class="earth-quick-tags">
+                    <span>Western Ghats: High Risk</span>
+                    <span>Wayanad Corridor: Active Alert</span>
+                    <span>Shimoga Escarpment: Moderate</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         TEAM SECTION & SLIDE 7 VISION
+    ===================================================== -->
+    <section class="section team-section" id="team">
+        <div class="section-title">
+            <small>SMART INDIA HACKATHON 2026 TEAM</small>
+            <h2>The Minds Behind <span>GeoRakshak AI</span></h2>
+            <p class="section-subtext">"Because every life matters, and every early alert makes a difference."</p>
+        </div>
+
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="avatar">AI</div>
+                <h3>Lead ML & AI Architect</h3>
+                <p>Risk Models & XAI Engine</p>
+                <small>XGBoost, Neural Networks, SHAP Interpretability</small>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">GIS</div>
+                <h3>Geospatial / GIS Lead</h3>
+                <p>Remote Sensing & Spatial Data</p>
+                <small>Sentinel-1/2 SAR, Cartosat DEM, Leaflet GIS</small>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">DEV</div>
+                <h3>Full Stack & Cloud Lead</h3>
+                <p>Web Interface & APIs</p>
+                <small>Interactive Web HUD, Python FastAPI, WebSockets</small>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">IOT</div>
+                <h3>IoT & Sensor Systems</h3>
+                <p>Telemetry Hardware Integration</p>
+                <small>TDR Soil Probes, Inclinometers, Geophones</small>
+            </div>
+        </div>
+
+        <!-- Slide 7 Banner -->
+        <div class="sih-thankyou-banner">
+            <div class="ty-logo">◈ GeoRakshak AI</div>
+            <h2>Together for Safer Communities</h2>
+            <p>"From satellite data to ground action — we identify where landslides are likely to happen, calculate the risk, and send timely alerts to save lives."</p>
+            <div class="ty-badges">
+                <span>🛡️ Safer Communities</span>
+                <span>🏢 Protected Infrastructure</span>
+                <span>⚡ Disaster Preparedness</span>
+            </div>
+            <small>Smart India Hackathon 2026 • Thank You for Your Support!</small>
+        </div>
+    </section>
+
+
+    <!-- =====================================================
+         FOOTER
+    ===================================================== -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">◈ GEORAKSHAK AI</div>
+            <p>AI-Based Early Warning & Landslide Risk Monitoring System</p>
+            <div class="footer-links">
+                <a href="#overview">Overview</a> •
+                <a href="#mapSection">Risk Map</a> •
+                <a href="#earlyWarning">Alert Matrix</a> •
+                <a href="#mvpPipeline">MVP Stepper</a>
+            </div>
+            <small>Designed for Smart India Hackathon 2026 • Predict. Localize. Warn. Protect.</small>
+        </div>
+    </footer>
+
+</div> <!-- End of #app -->
+
+
+<!-- =====================================================
+     EMERGENCY ALERT MODAL (SLIDE 5 SMARTPHONE SIMULATION)
+===================================================== -->
+<div id="alertModal" class="alert-modal-backdrop">
+    <div class="alert-modal-content">
+        <button class="modal-close-btn" onclick="closeAlertModal()">×</button>
+
+        <div class="modal-header">
+            <span class="modal-hazard-badge">🚨 EMERGENCY ALERT DISPATCH PROTOCOL</span>
+            <h2>Multi-Agency Landslide Warning</h2>
+            <p>Simulate broadcasting instant notifications to citizens, local authorities, and disaster response teams.</p>
+        </div>
+
+        <div class="alert-modal-body">
+            <!-- Left: Simulated Smartphone Alert from Slide 5 -->
+            <div class="phone-mockup">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                    <div class="phone-time" id="phoneTime">10:42 AM</div>
+
+                    <div class="phone-alert-card">
+                        <div class="phone-alert-header">
+                            <span class="phone-alert-icon">⚠️</span>
+                            <div>
+                                <small>EMERGENCY BROADCAST</small>
+                                <strong>CRITICAL LANDSLIDE WARNING</strong>
+                            </div>
+                        </div>
+
+                        <div class="phone-alert-body">
+                            <p class="phone-alert-msg">
+                                High risk zone detected <strong>500 m</strong> from your location.
+                            </p>
+                            <div class="phone-action-box">
+                                <strong>Recommended Action:</strong>
+                                <span>Evacuate to designated shelter immediately / Avoid hillside road segment.</span>
+                            </div>
+
+                            <button class="phone-view-btn" onclick="alert('Viewing high-resolution evacuation corridor map & closest emergency shelter.')">
+                                View Details & Shelters →
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="phone-sub-notice">
+                        National Disaster Management Authority • GeoRakshak AI
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Broadcast Terminal & Dispatch Action -->
+            <div class="broadcast-control-panel">
+                <h4>Dispatch Matrix Checklist</h4>
+                <div class="checklist">
+                    <label class="check-item"><input type="checkbox" id="chkCitizens" checked> Nearby Residents (47 households via Geofenced SMS)</label>
+                    <label class="check-item"><input type="checkbox" id="chkNdrf" checked> NDRF / SDRF Tactical Dispatch</label>
+                    <label class="check-item"><input type="checkbox" id="chkAdmin" checked> District Collector / Revenue Disaster Management</label>
+                    <label class="check-item"><input type="checkbox" id="chkHighway" checked> Highway Dept (NH-66 / SH-12 Road Block Alert)</label>
+                    <label class="check-item"><input type="checkbox" id="chkHospital" checked> Rural Hospital & Ambulance Triage Standby</label>
+                </div>
+
+                <div class="broadcast-progress-box" id="broadcastLogBox">
+                    <div class="broadcast-status-label">Broadcast Feed:</div>
+                    <div class="broadcast-log" id="broadcastLogs">
+                        > Ready to initiate emergency broadcast. Click "Confirm & Dispatch Broadcast" below.
+                    </div>
+                </div>
+
+                <div class="modal-footer-btns">
+                    <button class="outline-btn" onclick="closeAlertModal()">Cancel</button>
+                    <button class="emergency-action-btn" id="confirmDispatchBtn" onclick="executeEmergencyDispatch()">
+                        📢 CONFIRM & DISPATCH BROADCAST
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     MAP API KEY CONFIGURATION MODAL (INDIA MAP SERVICE)
+===================================================== -->
+<div id="apiKeyModal" class="alert-modal-backdrop">
+    <div class="alert-modal-content api-key-modal-content">
+        <button class="modal-close-btn" onclick="closeApiKeyModal()">×</button>
+
+        <div class="modal-header">
+            <span class="modal-hazard-badge">🗺️ GEOSPATIAL MAP SERVICE & API KEY</span>
+            <h2>Indian Subcontinent Map Provider</h2>
+            <p>Configure your Mapbox Access Token, Stadia Maps Key, or Mappls key for high-resolution satellite imagery across India.</p>
+        </div>
+
+        <div class="api-key-form-body">
+            <div class="api-input-group">
+                <label for="mapApiKeyInput">Mapbox / Tile Service API Key / Access Token:</label>
+                <input type="text" id="mapApiKeyInput" placeholder="pk.eyJ1... (Mapbox public access token)" value="">
+                <small>The token is safely saved in your browser localStorage. Esri World Satellite Imagery works automatically without any key.</small>
+            </div>
+
+            <div class="api-providers-grid">
+                <div class="provider-option selected" id="optEsri" onclick="selectProviderPreset('satellite')">
+                    <strong>🛰️ Esri Satellite (India)</strong>
+                    <small>High-resolution remote sensing. 100% free, no key required.</small>
+                </div>
+                <div class="provider-option" id="optCarto" onclick="selectProviderPreset('dark')">
+                    <strong>🌃 CartoDB Dark Matter</strong>
+                    <small>Futuristic cyber-GIS dark theme.</small>
+                </div>
+                <div class="provider-option" id="optOsm" onclick="selectProviderPreset('streets')">
+                    <strong>🇮🇳 OpenStreetMap India</strong>
+                    <small>Official road networks and terrain topography.</small>
+                </div>
+                <div class="provider-option" id="optMapbox" onclick="selectProviderPreset('mapbox')">
+                    <strong>🔑 Custom Mapbox Satellite</strong>
+                    <small>Uses your custom Mapbox API Key above.</small>
+                </div>
+            </div>
+
+            <div class="api-modal-actions">
+                <button class="outline-btn" onclick="closeApiKeyModal()">Cancel</button>
+                <button class="primary-btn" onclick="saveAndApplyApiKey()">💾 Save & Display Map</button>
+            </div>
+        </div>
+    </div>
+</div>
+===================================================== -->
+<button class="chat-button" onclick="toggleChat()" title="Talk to GeoRakshak AI Copilot">
+    🤖
+</button>
+
+<div id="chatPanel" class="chat-panel">
+    <div class="chat-header">
+        <div class="chat-title-group">
+            <span class="chat-dot"></span>
+            <div>
+                <small>GEORAKSHAK AI COPILOT</small>
+                <strong>Disaster Intelligence Assistant</strong>
+            </div>
+        </div>
+        <button class="chat-close" onclick="toggleChat()">×</button>
+    </div>
+
+    <!-- Suggested Quick Prompts -->
+    <div class="chat-quick-chips">
+        <button onclick="askPrompt('Why is the current risk critical?')">Why is risk critical?</button>
+        <button onclick="askPrompt('What are the affected assets?')">Affected assets?</button>
+        <button onclick="askPrompt('Explain the 4 alert levels')">Explain 4 alert levels</button>
+        <button onclick="askPrompt('How does the AI model work?')">How does AI model work?</button>
+        <button onclick="askPrompt('What data sources are used?')">Data sources</button>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+        <div class="bot-message">
+            Namaste! I am <strong>GeoRakshak AI</strong> Copilot. I analyze multi-source satellite streams, terrain indices, and ground sensors to predict landslides before they happen.<br><br>
+            Ask me about our <strong>AI models</strong>, <strong>affected assets</strong>, <strong>4-tier alert system</strong>, or <strong>sensor telemetry</strong>.
+        </div>
+    </div>
+
+    <div class="chat-input">
+        <input id="chatInput" placeholder="Ask GeoRakshak AI about risk, rainfall, assets..." onkeydown="chatEnter(event)">
+        <button onclick="sendMessage()" title="Send Message">➤</button>
+    </div>
+</div>
+
+
+<!-- Toast Notifications Container -->
+<!-- External Map & 3D Globe Libraries -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/globe.gl"></script>
+
+<!-- Application Script -->
+<script src="script.js"></script>
+
+</body>
+</html>
